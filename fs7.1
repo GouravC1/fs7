@@ -1,0 +1,87 @@
+// backend/server.js
+const express = require("express");
+const cors = require("cors");
+
+const app = express();
+const PORT = 5000;
+
+// Enable CORS for React frontend
+app.use(cors());
+
+// Dummy product list
+const products = [
+  { id: 1, name: "Laptop", price: 899.99 },
+  { id: 2, name: "Smartphone", price: 599.99 },
+  { id: 3, name: "Headphones", price: 199.99 },
+];
+
+// API endpoint to send data
+app.get("/api/products", (req, res) => {
+  res.json(products);
+});
+
+app.listen(PORT, () => {
+  console.log(`✅ Server running on http://localhost:${PORT}`);
+});
+
+
+// frontend/src/App.js
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+
+function App() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    // Fetch product list from backend
+    axios
+      .get("http://localhost:5000/api/products")
+      .then((res) => {
+        setProducts(res.data);
+        setLoading(false);
+      })
+      .catch(() => {
+        setError("Failed to load products 😢");
+        setLoading(false);
+      });
+  }, []);
+
+  if (loading) return <h2>Loading products...</h2>;
+  if (error) return <h2 style={{ color: "red" }}>{error}</h2>;
+
+  return (
+    <div style={styles.container}>
+      <h1 style={styles.title}>🛒 Product Catalog</h1>
+      <div style={styles.grid}>
+        {products.map((p) => (
+          <div key={p.id} style={styles.card}>
+            <h3>{p.name}</h3>
+            <p style={styles.price}>💰 ${p.price.toFixed(2)}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const styles = {
+  container: { padding: 20, fontFamily: "Arial, sans-serif" },
+  title: { textAlign: "center" },
+  grid: {
+    display: "grid",
+    gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+    gap: "15px",
+  },
+  card: {
+    backgroundColor: "#f9f9f9",
+    borderRadius: "10px",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.1)",
+    padding: "15px",
+    textAlign: "center",
+  },
+  price: { color: "green", fontWeight: "bold" },
+};
+
+export default App;
